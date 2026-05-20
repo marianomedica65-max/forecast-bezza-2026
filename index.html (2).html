@@ -1,0 +1,457 @@
+
+<div id="root" style="font-family:var(--font-sans,'Arial',sans-serif);max-width:940px;margin:auto;background:transparent"></div>
+<script>
+// ── DATOS ─────────────────────────────────────────────────────────────
+const IB  = [320,317,391,353,330,353,353,353,353,353,353,353];
+const TER = [51,36,41,59,39,45,45,45,45,45,45,45];
+const MN  = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+const MF  = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Sep.','Octubre','Nov.','Diciembre'];
+const IR  = [1,1,1,1,1,0,0,0,0,0,0,0];
+const CLR = ['#6C3CB5','#2DB87A','#FF6B9D','#FF3A7A','#378ADD','#F5A623'];
+
+const AG={base:[0,0,0,0,0,50,52,54,56,58,59,60],des:[0,0,0,0,0,55,57,60,62,65,67,70],amb:[0,0,0,0,0,70,70,70,70,70,70,70]};
+const DG={base:[0,0,0,0,0,50,57,64,71,78,84,90],des:[0,0,0,0,0,65,76,87,98,108,119,130],amb:[0,0,0,0,0,130,130,130,130,130,130,130]};
+const SD={base:[0,0,0,0,0,85,98,111,124,133,142,150],des:[0,0,0,0,0,100,130,160,190,210,235,260],amb:[0,0,0,0,0,120,160,200,240,265,285,300]};
+const SC={base:.55,des:.57,amb:.60};
+const SA={base:SD.base.map(v=>v>0?Math.round(v*SC.base):0),des:SD.des.map(v=>v>0?Math.round(v*SC.des):0),amb:SD.amb.map(v=>v>0?Math.round(v*SC.amb):0)};
+const SI={base:SA.base.map(v=>v>0?Math.max(0,v-54):0),des:SA.des.map(v=>v>0?Math.max(0,v-54):0),amb:SA.amb.map(v=>v>0?Math.max(0,v-54):0)};
+const AP=[0,0,0,0,0,0,0,0,0,30,30,30];
+
+function calcTot(e){return IB.map((_,i)=>IB[i]+TER[i]+AG[e][i]+DG[e][i]+SI[e][i]+(e==='amb'?AP[i]:0));}
+const TOT={base:calcTot('base'),des:calcTot('des'),amb:calcTot('amb')};
+const SUM={base:TOT.base.reduce((a,b)=>a+b),des:TOT.des.reduce((a,b)=>a+b),amb:TOT.amb.reduce((a,b)=>a+b)};
+
+const ECFG={
+  base:{lbl:'📊 BASE',color:'#9B6DDF',bg:'rgba(155,109,223,.2)',aClass:'aB',ag:AG.base,dg:DG.base,si:SI.base,sa:SA.base,sd:SD.base,sc:SC.base,ap:null,tot:TOT.base,sum:SUM.base,showAp:false},
+  des:{lbl:'🚀 DESAFIANTE',color:'#FF6B9D',bg:'rgba(255,107,157,.2)',aClass:'aD',ag:AG.des,dg:DG.des,si:SI.des,sa:SA.des,sd:SD.des,sc:SC.des,ap:null,tot:TOT.des,sum:SUM.des,showAp:false},
+  amb:{lbl:'🏆 AMBICIOSO',color:'#C8F000',bg:'rgba(200,240,0,.18)',aClass:'aA',ag:AG.amb,dg:DG.amb,si:SI.amb,sa:SA.amb,sd:SD.amb,sc:SC.amb,ap:AP,tot:TOT.amb,sum:SUM.amb,showAp:true},
+};
+
+const GLOSARIO=[
+  {canal:'Equipo Inbound',color:'#6C3CB5',bg:'rgba(108,60,181,.06)',bc:'#9B6DDF',icon:'📥',
+   desc:'Altas generadas a través de los canales de adquisición digital habituales del equipo. Incluye campañas digitales pagas en redes sociales que derivan a formularios web o WhatsApp, contactos orgánicos entrantes, el programa Tarjeta Activa, campañas automáticas de seguimiento y las derivaciones actuales del canal Sucursales Bancor (base histórica). Es el motor principal de volumen del equipo comercial.',
+   subs:['Campañas digitales (Meta/Google → formulario / WhatsApp)','Contactos orgánicos entrantes','Tarjeta Activa','Campaña automática','Derivaciones Sucursales Bancor (base actual)']},
+  {canal:'Equipo Terreno',color:'#2DB87A',bg:'rgba(45,184,122,.06)',bc:'#2DB87A',icon:'🚶',
+   desc:'Altas generadas por el equipo de ventas de campo (3 asesores) que realizan hunting activo recorriendo zonas geográficas asignadas. Los asesores visitan comercios puerta a puerta, presentan la propuesta de valor de Bezza Pay y realizan el alta in situ con el SmartPOS. Es el canal de mayor calidad en términos de TPV promedio por cuenta y tasa de activación.',
+   subs:['Zonas asignadas por asesor (Ignacio, Yanina, Yohana)','Hunting presencial · alta in situ','Mayor TPV promedio por cuenta y activación']},
+  {canal:'Agencia Promo Bezza',color:'#FF6B9D',bg:'rgba(255,107,157,.06)',bc:'#FF6B9D',icon:'🏙️',
+   desc:'Acción comercial específica del plan de lanzamiento de Bezza Billetera. Implica la contratación de una agencia con representantes (perfil promotor) que realizan barridos de zonas delimitadas de Córdoba capital, vendiendo Bezza Pay como solución de cobro. El argumento de venta: cobros con QR a 0% de arancel para el comercio y reintegros del 20% en billetera Bezza para sus clientes compradores.',
+   subs:['Promotores en campo · perfil agencia B','Zonas: Centro · Norte · Sur Córdoba','Argumento: QR 0% arancel + 20% cashback clientes','Evidencia fotográfica georeferenciada por visita']},
+  {canal:'Campaña digital Promo Bezza',color:'#FF3A7A',bg:'rgba(255,58,122,.06)',bc:'#FF3A7A',icon:'📲',
+   desc:'Campañas de contenido pago en redes sociales (Meta Ads) dirigidas a comercios de cercanía alcanzados por la promoción de 0% de arancel QR y reintegros del 20%. Rubros objetivo: almacenes, carnicerías, farmacias, panaderías, restaurantes, bares, librerías y fiambrerías. El lead ingresa al pipeline de Inbound en HubSpot y es gestionado por el equipo en menos de 24hs.',
+   subs:['Meta Ads segmentado por rubros habilitados','Rubros: almacenes · carnicerías · farmacias · panaderías · restaurantes · bares','Lead → formulario HubSpot → pipeline Inbound en <24hs']},
+  {canal:'Sucursales Bancor',color:'#378ADD',bg:'rgba(55,138,221,.06)',bc:'#378ADD',icon:'🏦',
+   desc:'Incremento adicional de altas proveniente de una definición más clara del canal Sucursales. Dos palancas: (1) criterio claro de oferta en sucursal (cuándo ofrecer Bezza Pay vs Fiserv según perfil del comercio), y (2) migración de la acreditación de CVU TacaTaca a CBU Bancor — hoy el oficial no tiene visibilidad de las transacciones del comercio. Con acreditación en CBU Bancor el oficial puede ver el movimiento y tiene argumento concreto para derivar. Objetivo: 300 derivaciones/mes a 55–60% de conversión.',
+   subs:['Criterio claro de oferta: Bezza Pay vs Fiserv por perfil','Migración: CVU TacaTaca → CBU Bancor','Mayor visibilidad del oficial sobre transacciones del comercio','Objetivo: 300 deriv./mes × 55–60% = 150–180 altas/mes']},
+  {canal:'Apross',color:'#F5A623',bg:'rgba(245,166,35,.06)',bc:'#F5A623',icon:'💊',
+   desc:'Captación de prestadores de la red APROSS (Gobierno de Córdoba) para que incorporen Bezza Pay como medio de cobro. Los afiliados APROSS que abonen coseguros desde la Billetera Bezza reciben reintegros, generando demanda pull sobre los prestadores. No es el ICP core de Bezza Pay pero se estima captar profesionales con propensión a medios digitales. Red: ~15.000 prestadores en toda la provincia.',
+   subs:['231 clínicas · 313 inst. monovalentes · 9.886 profesionales · 1.600+ farmacias','Reintegro en coseguros pagados con Billetera Bezza → demanda pull','Fase 1: profesionales independientes y farmacias','No es ICP core pero alta propensión a medios digitales']},
+];
+
+const HITOS={
+  base:[
+    {ic:'🎯',t:'Equipo Inbound + Equipo Terreno',d:'Base orgánica fija: Inbound 353/mes (objetivo real) y Terreno 45/mes. Ene–May son datos reales HubSpot al 20/05. La proyección asume que ambos equipos sostienen su ritmo actual sin acciones adicionales.',tags:['Inbound: 353/mes','Terreno: 45/mes'],tc:'rgba(108,60,181,.12)',tx:'#6C3CB5',bc:'#9B6DDF'},
+    {ic:'📱',t:'Agencia + Campaña digital Promo Bezza · rampa gradual',d:'Lanzamiento "Movete con Bezza" con crecimiento controlado. Agencia en campo 50→60/mes en 3 zonas CBA. Campaña digital Meta Ads rubros habilitados 50→90/mes. 20% cashback compradores, 0% arancel QR.',tags:['Agencia: 50→60/mes','Digital: 50→90/mes'],tc:'rgba(255,107,157,.12)',tx:'#C0105A',bc:'#FF6B9D'},
+    {ic:'🏦',t:'Sucursales Bancor · criterio claro + migración CBU',d:'Recuperación parcial a 150 derivaciones/mes en diciembre. Palancas: criterio claro de oferta en sucursal y migración CVU→CBU Bancor que da visibilidad al oficial sobre transacciones del comercio. 55% conversión.',tags:['Hoy: ~72 deriv/mes','Dic: 150 deriv × 55%','Objetivo: 300 deriv.'],tc:'rgba(55,138,221,.12)',tx:'#0C447C',bc:'#378ADD'},
+    {ic:'📈',t:'Resultado proyectado',d:'Tres motores activos con crecimiento progresivo en el 2do semestre. Campaña Bezza aporta 100→150 altas/mes y Sucursales recupera gradualmente.',tags:['Total 2026: '+SUM.base.toLocaleString('es'),'Prom. 2do sem: ~'+Math.round(TOT.base.slice(5).reduce((a,b)=>a+b)/7)+'/mes'],tc:'rgba(200,240,0,.15)',tx:'#5A7800',bc:'#8AAA00'},
+  ],
+  des:[
+    {ic:'🎯',t:'Equipo Inbound + Equipo Terreno',d:'Misma base orgánica. La diferencia está en la mayor intensidad de la campaña Bezza y en la recuperación más agresiva de Sucursales.',tags:['Inbound: 353/mes','Terreno: 45/mes'],tc:'rgba(108,60,181,.12)',tx:'#6C3CB5',bc:'#9B6DDF'},
+    {ic:'📱',t:'Agencia + Campaña digital · mayor intensidad',d:'Agencia 55→70/mes con +10% mensual. Campaña digital 65→130/mes. En diciembre la campaña Bezza aporta 200 nuevas altas/mes entre campo y digital.',tags:['Agencia: 55→70/mes','Digital: 65→130/mes','Bezza dic: 200/mes'],tc:'rgba(255,107,157,.15)',tx:'#C0105A',bc:'#FF6B9D'},
+    {ic:'🏦',t:'Sucursales Bancor · recuperación a 260 derivaciones',d:'Acuerdo de reactivación con compromisos crecientes. 100→260 derivaciones. Con 57% de conversión: 57–148 altas/mes. Incremental va de +3 en junio a +94 en diciembre.',tags:['Jun: 100 deriv → 57 altas','Dic: 260 deriv → 148 altas','Conv: 57%'],tc:'rgba(55,138,221,.15)',tx:'#0C447C',bc:'#378ADD'},
+    {ic:'📈',t:'Resultado proyectado',d:'Todos los motores crecen en paralelo. Diciembre alcanza el mayor volumen del año con los 3 canales a alta velocidad.',tags:['Total 2026: '+SUM.des.toLocaleString('es'),'Prom. 2do sem: ~'+Math.round(TOT.des.slice(5).reduce((a,b)=>a+b)/7)+'/mes'],tc:'rgba(200,240,0,.15)',tx:'#5A7800',bc:'#8AAA00'},
+  ],
+  amb:[
+    {ic:'🎯',t:'Equipo Inbound + Equipo Terreno',d:'Misma base orgánica. Todos los motores adicionales arrancan a velocidad máxima desde junio sin rampa.',tags:['Inbound: 353/mes','Terreno: 45/mes'],tc:'rgba(108,60,181,.12)',tx:'#6C3CB5',bc:'#9B6DDF'},
+    {ic:'📱',t:'Agencia + Campaña digital · full velocidad desde junio',d:'Agencia 70/mes flat. Digital 130/mes flat. Total campaña Bezza 200 altas constantes todo el 2do semestre.',tags:['Agencia: 70/mes','Digital: 130/mes','Bezza: 200/mes constante'],tc:'rgba(200,240,0,.2)',tx:'#4A7000',bc:'#C8F000'},
+    {ic:'🏦',t:'Sucursales · objetivo 300 derivaciones cumplido',d:'Acuerdo formal con compromisos mensuales. 120→300 derivaciones. 60% conversión: hasta 180 altas/mes en diciembre.',tags:['Jun: 120 deriv → 72 altas','Dic: 300 deriv → 180 altas','Conv: 60%'],tc:'rgba(55,138,221,.2)',tx:'#0C447C',bc:'#378ADD'},
+    {ic:'💊',t:'Apross · prestadores desde Q4',d:'Fase 1 desde octubre. Reintegro en coseguros via Billetera Bezza genera demanda pull sobre ~15.000 prestadores. Meta conservadora: 30 altas/mes.',tags:['~15.000 prestadores','Fase 1 desde Oct','30 altas/mes'],tc:'rgba(245,166,35,.2)',tx:'#7A4A00',bc:'#F5A623'},
+    {ic:'📈',t:'Resultado proyectado',d:'4 motores activos a máxima capacidad desde junio. Techo proyectado del ecosistema Bezza Pay 2026.',tags:['Total 2026: '+SUM.amb.toLocaleString('es'),'Prom. 2do sem: ~'+Math.round(TOT.amb.slice(5).reduce((a,b)=>a+b)/7)+'/mes','4 motores'],tc:'rgba(200,240,0,.2)',tx:'#4A7000',bc:'#C8F000'},
+  ],
+};
+
+// ── RENDER ──────────────────────────────────────────────────────────
+function render(e){
+  const c=ECFG[e];
+  const realT=IB.slice(0,5).reduce((a,b)=>a+b)+TER.slice(0,5).reduce((a,b)=>a+b);
+  const bezzaT=c.ag.reduce((a,b)=>a+b)+c.dg.reduce((a,b)=>a+b);
+  const sucT=c.si.reduce((a,b)=>a+b);
+  const apT=c.ap?c.ap.reduce((a,b)=>a+b):0;
+  const thead=c.showAp?['Mes','Eq.Inbound','Eq.Terreno','Agencia Bezza','Camp.Digital','Sucursales+','Apross','Total']:['Mes','Eq.Inbound','Eq.Terreno','Agencia Bezza','Camp.Digital','Sucursales+','Total'];
+
+  document.getElementById('root').innerHTML=`
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+.hdr{background:linear-gradient(135deg,#1A0A4A,#C0105A 130%);border-radius:10px 10px 0 0;padding:17px 24px}
+.bb{display:flex;gap:7px;padding:10px 24px;background:#0D0526;border-top:1px solid rgba(155,109,223,.2)}
+.be{flex:1;padding:9px 6px;border-radius:8px;border:2px solid rgba(255,255,255,.1);cursor:pointer;text-align:center;background:rgba(255,255,255,.04);outline:none}
+.be.aB{border-color:#9B6DDF;background:rgba(155,109,223,.18)}
+.be.aD{border-color:#FF6B9D;background:rgba(255,107,157,.18)}
+.be.aA{border-color:#C8F000;background:rgba(200,240,0,.12)}
+.kb{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;padding:9px 24px;background:#1A0A4A}
+.kp{background:#0D0526;border-radius:7px;padding:9px;text-align:center}
+.sc{background:var(--color-background-primary,'#fff');padding:13px 24px;border-top:.5px solid var(--color-border-tertiary,'#e5e5e5')}
+.st{font-size:10px;font-weight:700;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;padding-bottom:6px;border-bottom:.5px solid var(--color-border-tertiary,'#e5e5e5');display:flex;align-items:center;gap:7px}
+.eb{display:inline-block;padding:2px 8px;border-radius:4px;font-size:9px;font-weight:700}
+/* CHART BARRAS */
+.cw{position:relative}
+.ch{display:flex;align-items:flex-end;gap:5px;height:230px;position:relative;padding:0 3px;margin-bottom:4px}
+.tp{position:absolute;background:#1A0A4A;border:1px solid rgba(155,109,223,.5);border-radius:8px;padding:9px 11px;pointer-events:none;z-index:100;min-width:195px;box-shadow:0 4px 20px rgba(0,0,0,.3);display:none;color:#fff}
+.tpm{font-size:10px;font-weight:700;color:#C4A8FF;margin-bottom:5px;padding-bottom:4px;border-bottom:1px solid rgba(155,109,223,.3)}
+.tpr{display:flex;justify-content:space-between;gap:8px;margin-bottom:2px;font-size:9.5px;align-items:center}
+.tpd{width:7px;height:7px;border-radius:2px;display:inline-block;margin-right:4px;vertical-align:middle;flex-shrink:0}
+.tpt{margin-top:4px;padding-top:4px;border-top:1px solid rgba(155,109,223,.3);font-weight:700;color:#C8F000;display:flex;justify-content:space-between;font-size:11px}
+.bg2{display:flex;flex-direction:column;align-items:center;flex:1;min-width:0;z-index:1}
+.bs{border-radius:3px 3px 0 0;overflow:hidden;display:flex;flex-direction:column-reverse;cursor:pointer}
+.bs:hover{opacity:.82}
+.lg{display:flex;gap:7px;flex-wrap:wrap;margin-top:7px;font-size:10px;color:var(--color-text-secondary,'#666')}
+.li{display:flex;align-items:center;gap:3px}
+.ld{width:8px;height:8px;border-radius:2px;flex-shrink:0}
+/* HITOS */
+.hg{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.hi{border-radius:8px;padding:11px;border-left:4px solid;background:rgba(0,0,0,.02)}
+.hi-t{font-size:11.5px;font-weight:600;margin-bottom:4px;color:var(--color-text-primary,'#1a1a1a')}
+.hi-d{font-size:10px;line-height:1.5;color:var(--color-text-secondary,'#555')}
+.hi-tg{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.hi-tag{font-size:9px;font-weight:500;padding:2px 6px;border-radius:3px}
+/* GLOSARIO */
+.gl-grid{display:flex;flex-direction:column;gap:8px}
+.gl-card{border-radius:8px;padding:12px;border-left:4px solid}
+.gl-hd{display:flex;align-items:center;gap:8px;cursor:pointer;user-select:none}
+.gl-nm{font-size:12px;font-weight:700}
+.gl-arr{margin-left:auto;font-size:11px;color:var(--color-text-tertiary);transition:transform .2s}
+.gl-body{overflow:hidden;max-height:0;transition:max-height .3s ease}
+.gl-body.open{max-height:500px;margin-top:9px}
+.gl-desc{font-size:10.5px;line-height:1.6;color:var(--color-text-secondary,'#555');margin-bottom:7px}
+.gl-subs{display:flex;flex-direction:column;gap:3px}
+.gl-sub{display:flex;align-items:flex-start;gap:6px;font-size:10px;color:var(--color-text-secondary,'#555')}
+.gl-dot{width:5px;height:5px;border-radius:50%;margin-top:5px;flex-shrink:0}
+/* TABLE */
+table{width:100%;border-collapse:collapse;font-size:10.5px}
+th{padding:5px 6px;font-size:9px;color:var(--color-text-secondary);border-bottom:.5px solid var(--color-border-tertiary,'#e5e5e5');background:var(--color-background-secondary,'#f5f5f5');font-weight:600;text-align:center}
+th:first-child{text-align:left}
+td{padding:4px 6px;border-bottom:.5px solid var(--color-border-tertiary,'#e5e5e5');text-align:center;color:var(--color-text-primary)}
+td:first-child{text-align:left;font-size:10px}
+.ttr{background:var(--color-background-secondary,'#f5f5f5');font-weight:700}
+.ck{display:inline-block;padding:1px 4px;border-radius:3px;font-size:8px;font-weight:500;margin-left:3px}
+.ft{background:linear-gradient(135deg,#1A0A4A,#C0105A 150%);border-radius:0 0 10px 10px;padding:9px 24px;text-align:center}
+</style>
+
+<div class="hdr">
+  <div style="margin-bottom:5px">
+    <span style="background:rgba(255,255,255,.15);border-radius:5px;padding:3px 9px;font-size:10px;font-weight:700;color:#fff;margin-right:5px">Bezza·pay</span>
+    <span style="background:rgba(155,109,223,.3);border-radius:5px;padding:3px 9px;font-size:10px;font-weight:700;color:#C4A8FF">FORECAST 2026 · 3 ESCENARIOS</span>
+  </div>
+  <h1 style="color:#fff;font-size:16px;font-weight:500;margin:0 0 3px">Forecast Altas 2026 · Base · Desafiante · Ambicioso</h1>
+  <p style="color:#F9B8D8;font-size:11px;margin:0">Equipo Inbound 353/mes · Equipo Terreno 45/mes · Agencia + Campaña digital Promo Bezza · Sucursales objetivo 300 deriv./mes</p>
+</div>
+
+<!-- BOTONES ESCENARIO -->
+<div class="bb">
+  ${['base','des','amb'].map(ex=>`<button class="be${e===ex?' '+ECFG[ex].aClass:''}" onclick="render('${ex}')">
+    <div style="font-size:16px">${{base:'📊',des:'🚀',amb:'🏆'}[ex]}</div>
+    <div style="font-size:10px;font-weight:700;color:${{base:'#C4A8FF',des:'#FF9EC8',amb:'#C8F000'}[ex]}">${{base:'BASE',des:'DESAFIANTE',amb:'AMBICIOSO'}[ex]}</div>
+    <div style="font-size:9px;color:${{base:'#9B6DDF',des:'#FF6B9D',amb:'#A8D800'}[ex]}">${SUM[ex].toLocaleString('es')} altas</div>
+  </button>`).join('')}
+</div>
+
+<!-- KPIs -->
+<div class="kb">
+  ${[
+    {l:'REAL ENE–MAY',v:realT.toLocaleString('es'),s:'HubSpot al 20/05',col:'#C4A8FF'},
+    {l:'CAMPAÑA BEZZA',v:'+'+bezzaT,s:'Agencia + Digital Jun–Dic',col:'#FF9EC8'},
+    {l:'SUCURSALES'+(apT>0?' + APROSS':''),v:'+'+(sucT+apT),s:'incrementales Jun–Dic',col:'#5BB8F5'},
+    {l:'TOTAL 2026',v:c.sum.toLocaleString('es'),s:c.lbl,col:c.color},
+  ].map(k=>`<div class="kp"><div style="font-size:8.5px;color:#C4A8FF;margin-bottom:2px">${k.l}</div><div style="font-size:18px;font-weight:600;color:${k.col}">${k.v}</div><div style="font-size:8.5px;color:#9B6DDF;margin-top:2px">${k.s}</div></div>`).join('')}
+</div>
+
+<!-- GRÁFICO BARRAS (por escenario) -->
+<div class="sc">
+  <div class="st">
+    <span class="eb" style="background:${c.bg};color:${c.color}">${c.lbl}</span>
+    Altas mensuales · pasá el cursor sobre las barras
+  </div>
+  <div class="cw">
+    <div class="ch" id="ch"></div>
+    <div class="tp" id="tp"></div>
+  </div>
+  <div class="lg">
+    ${['Equipo Inbound','Equipo Terreno','Agencia Promo Bezza','Camp. digital Promo Bezza','Sucursales'].map((l,i)=>`<div class="li"><div class="ld" style="background:${CLR[i]}"></div>${l}</div>`).join('')}
+    ${c.showAp?`<div class="li"><div class="ld" style="background:#F5A623"></div>Apross</div>`:''}
+    <div class="li" style="margin-left:auto"><span style="border-top:2px dashed rgba(220,50,50,.65);display:inline-block;width:12px;vertical-align:middle;margin-right:3px"></span>Obj. 353</div>
+  </div>
+</div>
+
+<!-- GRÁFICO LÍNEAS (comparativo 3 escenarios) -->
+<div class="sc">
+  <div class="st">
+    <span class="eb" style="background:rgba(0,191,179,.15);color:#006B63">📈 COMPARATIVO</span>
+    Evolución mensual · los 3 escenarios cruzados
+  </div>
+  <div style="position:relative">
+    <canvas id="lineChart" style="width:100%;display:block;height:220px"></canvas>
+  </div>
+  <div class="lg" style="margin-top:10px;justify-content:center">
+    <div class="li"><span style="width:20px;height:3px;background:#9B6DDF;display:inline-block;border-radius:2px"></span>📊 Base</div>
+    <div class="li"><span style="width:20px;height:3px;background:#FF6B9D;display:inline-block;border-radius:2px"></span>🚀 Desafiante</div>
+    <div class="li"><span style="width:20px;height:3px;background:#C8F000;display:inline-block;border-radius:2px"></span>🏆 Ambicioso</div>
+    <div class="li"><span style="border-top:2px dashed rgba(220,50,50,.6);display:inline-block;width:16px;vertical-align:middle"></span>Obj. IB 353</div>
+    <div class="li"><span style="width:8px;height:8px;background:rgba(108,60,181,.1);border:1px solid rgba(108,60,181,.3);display:inline-block;border-radius:2px"></span>Real</div>
+  </div>
+</div>
+
+<!-- SUPUESTOS -->
+<div class="sc">
+  <div class="st">
+    <span class="eb" style="background:${c.bg};color:${c.color}">${c.lbl}</span>
+    Supuestos del escenario
+  </div>
+  <div class="hg" id="hg"></div>
+</div>
+
+<!-- SUCURSALES -->
+<div class="sc">
+  <div class="st">
+    <span class="eb" style="background:rgba(55,138,221,.2);color:#378ADD">🏦 SUCURSALES</span>
+    Derivaciones y altas proyectadas Jun–Dic
+  </div>
+  <table>
+    <thead><tr>
+      <th style="text-align:left">Mes</th>
+      <th style="color:#378ADD">Derivaciones</th>
+      <th style="color:#5BB8F5">Conv.%</th>
+      <th style="color:#378ADD">Altas totales</th>
+      <th style="color:#2DB87A">vs actual (~54)</th>
+    </tr></thead>
+    <tbody id="stb"></tbody>
+  </table>
+</div>
+
+<!-- GLOSARIO -->
+<div class="sc">
+  <div class="st">
+    <span class="eb" style="background:rgba(0,191,179,.15);color:#006B63">📖 GLOSARIO</span>
+    Canales de adquisición · hacé clic para expandir
+  </div>
+  <div class="gl-grid" id="glosario"></div>
+</div>
+
+<!-- TABLA DETALLE -->
+<div class="sc">
+  <div class="st">
+    <span class="eb" style="background:${c.bg};color:${c.color}">${c.lbl}</span>
+    Detalle mensual completo
+  </div>
+  <div style="overflow-x:auto"><table><thead><tr>${thead.map(n=>`<th>${n}</th>`).join('')}</tr></thead><tbody id="tb"></tbody></table></div>
+</div>
+
+<div class="ft"><p style="color:#F9B8D8;font-size:9px;margin:0">20/05/2026 · SmartPOS TacaTaca/Bancor · Real al 20/05 HubSpot · Sucursales base ~54 altas/mes · Obj. 300 deriv./mes · HubSpot CRM</p></div>
+`;
+
+  // ── GRÁFICO BARRAS ──────────────────────────────────────────────────
+  const ch=document.getElementById('ch');
+  const tp=document.getElementById('tp');
+  const maxVb=820,chHb=210;
+  const bdr='.5px solid var(--color-border-tertiary)';
+
+  [100,200,300,400,500,600,700].forEach(v=>{
+    const isO=(v===353);
+    const gl=document.createElement('div');
+    gl.style.cssText=`position:absolute;left:0;right:0;bottom:${v/maxVb*chHb}px;pointer-events:none;z-index:${isO?5:0};border-top:${isO?'2px dashed rgba(220,50,50,.65)':'1px dashed rgba(128,128,128,.1)'}`;
+    ch.appendChild(gl);
+    if(isO){const lb=document.createElement('div');lb.style.cssText=`position:absolute;right:3px;bottom:${v/maxVb*chHb+2}px;font-size:7.5px;font-weight:700;color:rgba(200,50,50,.8);z-index:6;background:var(--color-background-primary,#fff);padding:0 2px;border-radius:2px`;lb.textContent='353';ch.appendChild(lb);}
+  });
+
+  const stacks=[IB,TER,c.ag,c.dg,c.si,c.ap||new Array(12).fill(0)];
+  const segI=[{l:'Equipo Inbound',c:'#6C3CB5'},{l:'Equipo Terreno',c:'#2DB87A'},{l:'Agencia Promo Bezza',c:'#FF6B9D'},{l:'Camp. digital Promo Bezza',c:'#FF3A7A'},{l:'Sucursales',c:'#378ADD'},{l:'Apross',c:'#F5A623'}];
+
+  for(let i=0;i<12;i++){
+    const vals=stacks.map(s=>s[i]);
+    const tot2=vals.reduce((a,b)=>a+b);
+    const isR=IR[i];
+    const g=document.createElement('div');g.className='bg2';
+    const tl=document.createElement('div');
+    tl.style.cssText=`font-size:7px;font-weight:700;text-align:center;line-height:1;margin-bottom:1px;color:${isR?'var(--color-text-tertiary)':'var(--color-text-primary)'}`;
+    tl.textContent=tot2;g.appendChild(tl);
+    const bh=document.createElement('div');bh.style.cssText=`height:${chHb}px;display:flex;align-items:flex-end`;
+    const bar=document.createElement('div');bar.className='bs';
+    bar.style.cssText=`width:22px;height:${Math.round(tot2/maxVb*chHb)}px${isR?';opacity:.62':''}`;
+    vals.forEach((v,si)=>{if(v<=0)return;const sg=document.createElement('div');sg.style.cssText=`width:100%;height:${Math.round(v/maxVb*chHb)}px;background:${CLR[si]}`;bar.appendChild(sg);});
+    bar.addEventListener('mouseenter',()=>{
+      let h=`<div class="tpm">${MF[i]}${isR?' · real':' · proyectado'}</div>`;
+      segI.forEach((s,si)=>{if(vals[si]>0)h+=`<div class="tpr"><span><span class="tpd" style="background:${s.c}"></span>${s.l}</span><span style="font-weight:600">${vals[si]}</span></div>`;});
+      h+=`<div class="tpt"><span>Total</span><span>${tot2}</span></div>`;
+      if(c.sd[i]>0)h+=`<div style="font-size:9px;color:#9FC3E8;margin-top:4px;padding-top:3px;border-top:1px solid rgba(55,138,221,.3)">${c.sd[i]} deriv. × ${Math.round(c.sc*100)}% = ${c.sa[i]} altas</div>`;
+      tp.innerHTML=h;tp.style.display='block';
+      const r=bar.getBoundingClientRect(),wr=ch.getBoundingClientRect();
+      let lf=r.left-wr.left+26;if(lf+200>wr.width-10)lf=r.left-wr.left-200;
+      tp.style.left=lf+'px';tp.style.bottom=(tot2/maxVb*chHb+16)+'px';
+    });
+    bar.addEventListener('mouseleave',()=>{tp.style.display='none';});
+    bh.appendChild(bar);
+    const lb=document.createElement('div');lb.style.cssText=`font-size:7.5px;color:var(--color-text-tertiary,'#999');text-align:center;margin-top:2px;white-space:nowrap`;lb.textContent=MN[i];
+    g.appendChild(bh);g.appendChild(lb);ch.appendChild(g);
+  }
+
+  // ── GRÁFICO LÍNEAS (canvas) ─────────────────────────────────────────
+  setTimeout(()=>{
+    const canvas=document.getElementById('lineChart');
+    if(!canvas)return;
+    const dpr=window.devicePixelRatio||1;
+    const W=canvas.offsetWidth||880;
+    const H=220;
+    canvas.width=W*dpr;canvas.height=H*dpr;
+    canvas.style.width=W+'px';canvas.style.height=H+'px';
+    const ctx=canvas.getContext('2d');
+    ctx.scale(dpr,dpr);
+    const PAD={t:28,r:40,b:36,l:48};
+    const cW=W-PAD.l-PAD.r, cHl=H-PAD.t-PAD.b;
+    const allV=[...TOT.base,...TOT.des,...TOT.amb];
+    const minV=Math.floor(Math.min(...allV)/100)*100;
+    const maxVl=Math.ceil(Math.max(...allV)/100)*100+50;
+    const xP=i=>PAD.l+(i/11)*cW;
+    const yP=v=>PAD.t+cHl-((v-minV)/(maxVl-minV))*cHl;
+
+    // Fondo zona real
+    ctx.fillStyle='rgba(108,60,181,.05)';
+    ctx.fillRect(PAD.l,PAD.t,(xP(4)-PAD.l),cHl);
+
+    // Gridlines
+    for(let v=Math.ceil(minV/100)*100;v<=maxVl;v+=100){
+      const y=yP(v);
+      ctx.beginPath();ctx.strokeStyle='rgba(128,128,128,.1)';ctx.lineWidth=1;
+      ctx.moveTo(PAD.l,y);ctx.lineTo(PAD.l+cW,y);ctx.stroke();
+      ctx.fillStyle='rgba(128,128,128,.55)';ctx.font=`${9}px Arial`;ctx.textAlign='right';
+      ctx.fillText(v,PAD.l-5,y+3);
+    }
+
+    // Línea objetivo 353
+    ctx.setLineDash([5,4]);ctx.strokeStyle='rgba(220,50,50,.6)';ctx.lineWidth=1.5;
+    ctx.beginPath();ctx.moveTo(PAD.l,yP(353));ctx.lineTo(PAD.l+cW,yP(353));ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(200,50,50,.8)';ctx.font=`bold 8px Arial`;ctx.textAlign='left';
+    ctx.fillText('353',PAD.l+3,yP(353)-4);
+
+    // Separador real/proyect
+    ctx.strokeStyle='rgba(155,109,223,.35)';ctx.lineWidth=1;ctx.setLineDash([3,3]);
+    ctx.beginPath();ctx.moveTo(xP(4.5),PAD.t);ctx.lineTo(xP(4.5),PAD.t+cHl);ctx.stroke();
+    ctx.setLineDash([]);
+
+    // Etiquetas X
+    ctx.fillStyle='rgba(128,128,128,.65)';ctx.font=`8.5px Arial`;ctx.textAlign='center';
+    MN.forEach((m,i)=>ctx.fillText(m,xP(i),H-PAD.b+12));
+
+    // Función dibujar con split real/proy
+    function drawSplit(data,col){
+      // Real sólida 0→4
+      ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=2.5;ctx.lineJoin='round';ctx.setLineDash([]);
+      for(let i=0;i<=4;i++){i===0?ctx.moveTo(xP(i),yP(data[i])):ctx.lineTo(xP(i),yP(data[i]));}
+      ctx.stroke();
+      // Proy punteada 4→11
+      ctx.beginPath();ctx.strokeStyle=col;ctx.lineWidth=2;ctx.lineJoin='round';ctx.setLineDash([5,3]);
+      for(let i=4;i<=11;i++){i===4?ctx.moveTo(xP(i),yP(data[i])):ctx.lineTo(xP(i),yP(data[i]));}
+      ctx.stroke();ctx.setLineDash([]);
+    }
+
+    // Áreas rellenas sutiles
+    [[TOT.amb,'rgba(200,240,0,.05)'],[TOT.des,'rgba(255,107,157,.05)'],[TOT.base,'rgba(155,109,223,.05)']].forEach(([d,col])=>{
+      ctx.beginPath();ctx.moveTo(xP(0),yP(d[0]));
+      d.forEach((v,i)=>{if(i>0)ctx.lineTo(xP(i),yP(v));});
+      ctx.lineTo(xP(11),PAD.t+cHl);ctx.lineTo(xP(0),PAD.t+cHl);ctx.closePath();
+      ctx.fillStyle=col;ctx.fill();
+    });
+
+    drawSplit(TOT.base,'#9B6DDF');
+    drawSplit(TOT.des,'#FF6B9D');
+    drawSplit(TOT.amb,'#C8F000');
+
+    // Puntos
+    [[TOT.base,'#9B6DDF'],[TOT.des,'#FF6B9D'],[TOT.amb,'#C8F000']].forEach(([d,col])=>{
+      d.forEach((v,i)=>{
+        ctx.beginPath();ctx.arc(xP(i),yP(v),IR[i]?4:3,0,Math.PI*2);
+        ctx.fillStyle=IR[i]?col:'var(--color-background-primary,#fff)';
+        ctx.fill();ctx.strokeStyle=col;ctx.lineWidth=1.5;ctx.stroke();
+      });
+    });
+
+    // Labels diciembre
+    [[TOT.base,'#9B6DDF',-14],[TOT.des,'#FF6B9D',0],[TOT.amb,'#C8F000',14]].forEach(([d,col,dy])=>{
+      ctx.fillStyle=col;ctx.font=`bold 9px Arial`;ctx.textAlign='left';
+      ctx.fillText(d[11],xP(11)+5,yP(d[11])+dy/2);
+    });
+  },50);
+
+  // ── HITOS ─────────────────────────────────────────────────────────
+  const hg=document.getElementById('hg');
+  HITOS[e].forEach(h=>{
+    const d=document.createElement('div');d.className='hi';d.style.borderLeftColor=h.bc;
+    d.innerHTML=`<div style="font-size:13px;margin-bottom:4px">${h.ic}</div><div class="hi-t">${h.t}</div><div class="hi-d">${h.d}</div><div class="hi-tg">${h.tags.map(t=>`<span class="hi-tag" style="background:${h.tc};color:${h.tx}">${t}</span>`).join('')}</div>`;
+    hg.appendChild(d);
+  });
+
+  // ── TABLA SUCURSALES ───────────────────────────────────────────────
+  const stb=document.getElementById('stb');
+  MF.slice(5).forEach((m,idx)=>{
+    const i=idx+5;const diff=c.sa[i]-54;
+    const tr=document.createElement('tr');if(idx%2===0)tr.style.background='rgba(55,138,221,.03)';
+    tr.innerHTML=`<td style="padding:4px 7px;border-bottom:${bdr}">${m}</td>`+
+      `<td style="padding:4px 7px;border-bottom:${bdr};text-align:center;color:#378ADD;font-weight:500">${c.sd[i]}</td>`+
+      `<td style="padding:4px 7px;border-bottom:${bdr};text-align:center;color:#5BB8F5">${Math.round(c.sc*100)}%</td>`+
+      `<td style="padding:4px 7px;border-bottom:${bdr};text-align:center;color:#378ADD;font-weight:700">${c.sa[i]}</td>`+
+      `<td style="padding:4px 7px;border-bottom:${bdr};text-align:center;color:${diff>=0?'#2DB87A':'#C44040'};font-weight:600">${diff>=0?'+'+diff:diff}</td>`;
+    stb.appendChild(tr);
+  });
+
+  // ── GLOSARIO ───────────────────────────────────────────────────────
+  const glCont=document.getElementById('glosario');
+  GLOSARIO.forEach((g,idx)=>{
+    const card=document.createElement('div');
+    card.className='gl-card';card.style.cssText=`border-left-color:${g.bc};background:${g.bg}`;
+    card.innerHTML=`
+      <div class="gl-hd" onclick="toggleGl(${idx})">
+        <span style="font-size:15px">${g.icon}</span>
+        <span class="gl-nm" style="color:${g.color}">${g.canal}</span>
+        <span class="gl-arr" id="arr-${idx}">▼</span>
+      </div>
+      <div class="gl-body" id="glb-${idx}">
+        <div class="gl-desc">${g.desc}</div>
+        <div class="gl-subs">${g.subs.map(s=>`<div class="gl-sub"><div class="gl-dot" style="background:${g.color}"></div><span>${s}</span></div>`).join('')}</div>
+      </div>`;
+    glCont.appendChild(card);
+  });
+
+  // ── TABLA DETALLE ──────────────────────────────────────────────────
+  const td2=(v,col,b=false)=>`<td style="padding:4px 6px;border-bottom:${bdr};text-align:center;color:${col};font-weight:${b?700:400}">${v}</td>`;
+  const tb=document.getElementById('tb');
+  MF.forEach((m,i)=>{
+    const isR=IR[i];
+    const chip=isR?`<span class="ck" style="background:rgba(108,60,181,.15);color:#6C3CB5">real</span>`:`<span class="ck" style="background:rgba(255,107,157,.12);color:#C0105A">proy.</span>`;
+    const tr=document.createElement('tr');if(!isR)tr.style.background='rgba(155,109,223,.02)';
+    let cells=`<td style="padding:4px 6px;border-bottom:${bdr}">${m}${chip}</td>`+
+      td2(IB[i],'#6C3CB5')+td2(TER[i],'#2DB87A')+
+      td2(c.ag[i]>0?c.ag[i]:'—','#FF6B9D')+td2(c.dg[i]>0?c.dg[i]:'—','#FF3A7A')+
+      td2(c.si[i]>0?'+'+c.si[i]:'—','#378ADD');
+    if(c.showAp)cells+=td2(AP[i]>0?'+'+AP[i]:'—','#F5A623');
+    cells+=td2(c.tot[i],c.color,true);
+    tr.innerHTML=cells;tb.appendChild(tr);
+  });
+  const trT=document.createElement('tr');trT.className='ttr';
+  let tC=`<td style="padding:5px 6px">Total 2026</td>`+
+    td2(IB.reduce((a,b)=>a+b),'#6C3CB5',true)+td2(TER.reduce((a,b)=>a+b),'#2DB87A',true)+
+    td2(c.ag.reduce((a,b)=>a+b),'#FF6B9D',true)+td2(c.dg.reduce((a,b)=>a+b),'#FF3A7A',true)+
+    td2('+'+c.si.reduce((a,b)=>a+b),'#378ADD',true);
+  if(c.showAp)tC+=td2('+'+AP.reduce((a,b)=>a+b),'#F5A623',true);
+  tC+=td2(c.sum.toLocaleString('es'),c.color,true);
+  trT.innerHTML=tC;tb.appendChild(trT);
+}
+
+window.toggleGl=function(idx){
+  const body=document.getElementById('glb-'+idx);
+  const arr=document.getElementById('arr-'+idx);
+  const isOpen=body.classList.contains('open');
+  body.classList.toggle('open',!isOpen);
+  arr.style.transform=isOpen?'':'rotate(180deg)';
+};
+
+render('base');
+</script>
